@@ -6,8 +6,16 @@
 
 <script>
     function manageProcess(name, action) {
-        fetch(`./manage/${name}/${action}`)
-            .then(() => location.reload())
+        fetch(`./manage/${encodeURIComponent(name)}/${action}`, {
+            method: 'POST',
+            headers: { 'X-PM2-WebUI': '1' }
+        })
+            .then(async (response) => {
+                if (!response.ok) {
+                    throw new Error(await response.text());
+                }
+                location.reload();
+            })
             .catch((error) => alert('An error occurred: ' + error));
     }
 
@@ -86,9 +94,9 @@
                     </span>
                 </td>
                 <td>
-                    <button class="start" onclick="manageProcess('<%= process.name %>', 'start')">&#9658;</button>
-                    <button class="stop" onclick="manageProcess('<%= process.name %>', 'stop')">&#9724;</button>
-                    <button class="restart" onclick="manageProcess('<%= process.name %>', 'restart')">&#x21bb;</button>
+                    <button class="start" data-name="<%= process.name %>" onclick="manageProcess(this.dataset.name, 'start')">&#9658;</button>
+                    <button class="stop" data-name="<%= process.name %>" onclick="manageProcess(this.dataset.name, 'stop')">&#9724;</button>
+                    <button class="restart" data-name="<%= process.name %>" onclick="manageProcess(this.dataset.name, 'restart')">&#x21bb;</button>
                 </td>
             </tr>
             <% }); %>
